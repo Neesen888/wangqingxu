@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>添加用户</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #queryBtn {
+            width: 100%;
+            padding: 12px;
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        #queryBtn:hover {
+            background-color: #1976D2;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+    <h2>添加用户</h2>
+    <form id="userForm">
+        <label>ID：</label>
+        <input type="text" name="id" required>
+        
+        <label>用户名：</label>
+        <input type="text" name="username" required>
+        
+        <button type="submit">提交</button>
+    </form>
+
+    <button id="queryBtn" type="button">查询所有用户</button>
+
+    <div id="result"></div>
+
+    <table id="userTable" style="width:100%;border-collapse:collapse;margin-top:20px;display:none;">
+        <thead>
+            <tr style="background:#2196F3;color:white;">
+                <th style="padding:8px;border:1px solid #ddd;">ID</th>
+                <th style="padding:8px;border:1px solid #ddd;">用户名</th>
+            </tr>
+        </thead>
+        <tbody id="userTableBody"></tbody>
+    </table>
+
+    <script>
+        // 查询所有用户
+        document.getElementById('queryBtn').addEventListener('click', function() {
+            fetch('http://localhost:8080/users')
+                .then(response => {
+                    if (!response.ok) throw new Error('请求失败: ' + response.status);
+                    return response.json();
+                })
+                .then(data => {
+                    document.getElementById('result').innerHTML = '<b>查询成功，共 ' + data.length + ' 条记录</b>';
+                    const tbody = document.getElementById('userTableBody');
+                    tbody.innerHTML = '';
+                    data.forEach(user => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = '<td style="padding:8px;border:1px solid #ddd;text-align:center;">' + user.id + '</td>' +
+                                       '<td style="padding:8px;border:1px solid #ddd;text-align:center;">' + user.username + '</td>';
+                        tbody.appendChild(tr);
+                    });
+                    document.getElementById('userTable').style.display = 'table';
+                })
+                .catch(error => {
+                    document.getElementById('result').innerHTML = '<b>错误：</b>' + error;
+                });
+        });
+
+        document.getElementById('userForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const params = new URLSearchParams(formData);
+            
+            fetch('http://localhost:8080/insert?' + params.toString(), {
+                method: 'POST'
+            })
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById('result').innerHTML = '<b>结果：</b>' + data;
+                this.reset();
+            })
+            .catch(error => {
+                document.getElementById('result').innerHTML = '<b>错误：</b>' + error;
+            });
+        });
+    </script>
+</body>
+</html>
